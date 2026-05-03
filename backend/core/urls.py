@@ -1,0 +1,16 @@
+from django.conf import settings
+from django.conf.urls.static import static
+from django.contrib import admin
+from django.urls import include, path
+
+from listings.ai_views import ai_chat_view
+
+
+urlpatterns = [
+    path("admin/", admin.site.urls),
+    path("api/", include("listings.urls")),
+    path("api/agent/chat/", ai_chat_view, name="ai-chat"),
+]
+
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

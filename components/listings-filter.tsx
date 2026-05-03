@@ -4,7 +4,13 @@ import { useState } from "react"
 import { ChevronDown } from "lucide-react"
 
 interface ListingsFilterProps {
-  onFilterChange: (filters: any) => void
+  onFilterChange: (filters: {
+    priceMin: number
+    priceMax: number
+    beds: number | null
+    baths: number | null
+    propertyType: string
+  }) => void
 }
 
 export default function ListingsFilter({ onFilterChange }: ListingsFilterProps) {
@@ -14,13 +20,23 @@ export default function ListingsFilter({ onFilterChange }: ListingsFilterProps) 
   const [baths, setBaths] = useState<number | null>(null)
   const [propertyType, setPropertyType] = useState("all")
 
-  const handleFilterUpdate = () => {
+  const handleFilterUpdate = (next?: Partial<{
+    priceRange: number[]
+    beds: number | null
+    baths: number | null
+    propertyType: string
+  }>) => {
+    const nextPriceRange = next?.priceRange ?? priceRange
+    const nextBeds = next?.beds ?? beds
+    const nextBaths = next?.baths ?? baths
+    const nextPropertyType = next?.propertyType ?? propertyType
+
     onFilterChange({
-      priceMin: priceRange[0],
-      priceMax: priceRange[1],
-      beds,
-      baths,
-      propertyType,
+      priceMin: nextPriceRange[0],
+      priceMax: nextPriceRange[1],
+      beds: nextBeds,
+      baths: nextBaths,
+      propertyType: nextPropertyType,
     })
   }
 
@@ -61,8 +77,11 @@ export default function ListingsFilter({ onFilterChange }: ListingsFilterProps) 
                   max="5000000"
                   value={priceRange[0]}
                   onChange={(e) => {
-                    handlePriceChange(0, Number.parseInt(e.target.value))
-                    handleFilterUpdate()
+                    const nextValue = Number.parseInt(e.target.value) || 0
+                    const nextRange = [...priceRange]
+                    nextRange[0] = nextValue
+                    handlePriceChange(0, nextValue)
+                    handleFilterUpdate({ priceRange: nextRange })
                   }}
                   className="flex-1 px-3 py-2 border border-input rounded-lg bg-background text-sm"
                   placeholder="Min"
@@ -73,8 +92,11 @@ export default function ListingsFilter({ onFilterChange }: ListingsFilterProps) 
                   max="5000000"
                   value={priceRange[1]}
                   onChange={(e) => {
-                    handlePriceChange(1, Number.parseInt(e.target.value))
-                    handleFilterUpdate()
+                    const nextValue = Number.parseInt(e.target.value) || 0
+                    const nextRange = [...priceRange]
+                    nextRange[1] = nextValue
+                    handlePriceChange(1, nextValue)
+                    handleFilterUpdate({ priceRange: nextRange })
                   }}
                   className="flex-1 px-3 py-2 border border-input rounded-lg bg-background text-sm"
                   placeholder="Max"
@@ -95,8 +117,9 @@ export default function ListingsFilter({ onFilterChange }: ListingsFilterProps) 
                 <button
                   key={num}
                   onClick={() => {
+                    const nextBeds = beds === num ? null : num
                     handleBedChange(num)
-                    handleFilterUpdate()
+                    handleFilterUpdate({ beds: nextBeds })
                   }}
                   className={`px-3 py-2 rounded-lg font-medium transition ${
                     beds === num ? "bg-primary text-primary-foreground" : "bg-muted text-foreground hover:bg-muted/80"
@@ -117,8 +140,9 @@ export default function ListingsFilter({ onFilterChange }: ListingsFilterProps) 
                 <button
                   key={num}
                   onClick={() => {
+                    const nextBaths = baths === num ? null : num
                     handleBathChange(num)
-                    handleFilterUpdate()
+                    handleFilterUpdate({ baths: nextBaths })
                   }}
                   className={`px-3 py-2 rounded-lg font-medium transition ${
                     baths === num ? "bg-primary text-primary-foreground" : "bg-muted text-foreground hover:bg-muted/80"
@@ -137,8 +161,9 @@ export default function ListingsFilter({ onFilterChange }: ListingsFilterProps) 
             <select
               value={propertyType}
               onChange={(e) => {
-                setPropertyType(e.target.value)
-                handleFilterUpdate()
+                const nextPropertyType = e.target.value
+                setPropertyType(nextPropertyType)
+                handleFilterUpdate({ propertyType: nextPropertyType })
               }}
               className="w-full px-3 py-2 border border-input rounded-lg bg-background text-foreground"
             >

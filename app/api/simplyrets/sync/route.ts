@@ -1,10 +1,9 @@
-import { neon } from "@neondatabase/serverless"
 import { getSimplyRetsListings } from "@/lib/simplyrets-client"
-
-const sql = neon(process.env.DATABASE_URL || "")
+import { getSql } from "@/lib/db"
 
 export async function POST(request: Request) {
   try {
+    const sql = getSql()
     console.log("[v0] Starting SimplyRets sync...")
 
     const simplyretsListings = await getSimplyRetsListings({ limit: 100 })

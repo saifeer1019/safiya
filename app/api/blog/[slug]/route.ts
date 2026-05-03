@@ -1,10 +1,9 @@
-import { neon } from "@neondatabase/serverless"
+import { getSql } from "@/lib/db"
 
-const sql = neon(process.env.DATABASE_URL || "")
-
-export async function GET(request: Request, { params }: { params: { slug: string } }) {
+export async function GET(request: Request, { params }: { params: Promise<{ slug: string }> }) {
   try {
-    const { slug } = params
+    const sql = getSql()
+    const { slug } = await params
 
     const result = await sql(`SELECT * FROM blog_posts WHERE slug = $1`, [slug])
 
@@ -19,9 +18,10 @@ export async function GET(request: Request, { params }: { params: { slug: string
   }
 }
 
-export async function DELETE(request: Request, { params }: { params: { slug: string } }) {
+export async function DELETE(request: Request, { params }: { params: Promise<{ slug: string }> }) {
   try {
-    const { slug } = params
+    const sql = getSql()
+    const { slug } = await params
 
     await sql(`DELETE FROM blog_posts WHERE slug = $1`, [slug])
 

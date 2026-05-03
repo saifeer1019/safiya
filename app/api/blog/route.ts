@@ -1,9 +1,8 @@
-import { neon } from "@neondatabase/serverless"
-
-const sql = neon(process.env.DATABASE_URL || "")
+import { getSql } from "@/lib/db"
 
 export async function GET(request: Request) {
   try {
+    const sql = getSql()
     const { searchParams } = new URL(request.url)
     const category = searchParams.get("category")
     const limit = searchParams.get("limit") || "10"
@@ -33,6 +32,7 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
+    const sql = getSql()
     const body = await request.json()
     const { title, slug, excerpt, content, category, author, read_time, image_url } = body
 
