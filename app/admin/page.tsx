@@ -1,7 +1,6 @@
 "use client"
 
 import type React from "react"
-
 import { useState, useEffect } from "react"
 import Link from "next/link"
 import { LogOut, Plus, Settings } from "lucide-react"
@@ -15,15 +14,20 @@ interface AdminStats {
 export default function AdminDashboard() {
   const [isAuthenticated, setIsAuthenticated] = useState(false)
   const [password, setPassword] = useState("")
+  const [loginError, setLoginError] = useState("")
   const [stats, setStats] = useState<AdminStats>({ totalListings: 0, activeLead: 0, blogPosts: 0 })
   const [loading, setLoading] = useState(false)
+  const [checking, setChecking] = useState(true)
 
   useEffect(() => {
-    const isAuth = localStorage.getItem("admin_auth") === "true"
-    setIsAuthenticated(isAuth)
-    if (isAuth) {
-      fetchStats()
-    }
+    fetch("/api/admin/auth")
+      .then((r) => r.json())
+      .then((data) => {
+        setIsAuthenticated(data.authenticated)
+        if (data.authenticated) fetchStats()
+      })
+      .catch(() => {})
+      .finally(() => setChecking(false))
   }, [])
 
   const fetchStats = async () => {
@@ -39,25 +43,37 @@ export default function AdminDashboard() {
         blogPosts: posts.posts?.length || 0,
       })
     } catch (error) {
-      console.error("[v0] Error fetching stats:", error)
+      console.error("Error fetching stats:", error)
     }
   }
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
-    // Simple password check (in production, use proper auth)
-    if (password === "admin123") {
-      localStorage.setItem("admin_auth", "true")
-      setIsAuthenticated(true)
-      fetchStats()
-    } else {
-      alert("Invalid password")
+    setLoginError("")
+    setLoading(true)
+    try {
+      const res = await fetch("/api/admin/auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password }),
+      })
+      if (res.ok) {
+        setIsAuthenticated(true)
+        fetchStats()
+      } else {
+        setLoginError("Invalid password. Please try again.")
+      }
+    } catch {
+      setLoginError("Something went wrong. Please try again.")
+    } finally {
+      setLoading(false)
     }
   }
 
-  const handleLogout = () => {
-    localStorage.removeItem("admin_auth")
+  const handleLogout = async () => {
+    await fetch("/api/admin/auth", { method: "DELETE" })
     setIsAuthenticated(false)
+    setPassword("")
   }
 
   const handleSyncListings = async () => {
@@ -67,10 +83,18 @@ export default function AdminDashboard() {
       const data = await response.json()
       alert(`Synced ${data.synced || 0} listings from SimplyRets`)
       fetchStats()
-    } catch (error) {
+    } catch {
       alert("Failed to sync listings")
     }
     setLoading(false)
+  }
+
+  if (checking) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <p className="text-muted-foreground">Loading...</p>
+      </div>
+    )
   }
 
   if (!isAuthenticated) {
@@ -91,11 +115,15 @@ export default function AdminDashboard() {
                 placeholder="Enter admin password"
               />
             </div>
+            {loginError && (
+              <p className="text-sm text-red-500">{loginError}</p>
+            )}
             <button
               type="submit"
-              className="w-full bg-primary text-primary-foreground py-2 rounded-lg hover:bg-primary/90 transition font-medium"
+              disabled={loading}
+              className="w-full bg-primary text-primary-foreground py-2 rounded-lg hover:bg-primary/90 transition font-medium disabled:opacity-50"
             >
-              Sign In
+              {loading ? "Signing in..." : "Sign In"}
             </button>
           </form>
         </div>

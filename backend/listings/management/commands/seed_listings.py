@@ -25,6 +25,8 @@ class Command(BaseCommand):
                 "has_garage": True,
                 "has_yard": False,
                 "has_pool": True,
+                "latitude": 25.7617,
+                "longitude": -80.1918,
             },
             {
                 "title": "Classic Family House",
@@ -41,6 +43,8 @@ class Command(BaseCommand):
                 "has_garage": True,
                 "has_yard": True,
                 "has_pool": False,
+                "latitude": 30.5052,
+                "longitude": -97.8203,
             },
             {
                 "title": "Downtown Loft Apartment",
@@ -57,6 +61,8 @@ class Command(BaseCommand):
                 "has_garage": False,
                 "has_yard": False,
                 "has_pool": False,
+                "latitude": 41.8827,
+                "longitude": -87.6500,
             },
             {
                 "title": "Suburban Townhouse Retreat",
@@ -73,6 +79,8 @@ class Command(BaseCommand):
                 "has_garage": True,
                 "has_yard": False,
                 "has_pool": False,
+                "latitude": 47.7034,
+                "longitude": -122.3259,
             },
             {
                 "title": "Poolside Desert Estate",
@@ -89,6 +97,8 @@ class Command(BaseCommand):
                 "has_garage": True,
                 "has_yard": True,
                 "has_pool": True,
+                "latitude": 33.5387,
+                "longitude": -111.9430,
             },
             {
                 "title": "Recently Sold Urban Condo",
@@ -105,6 +115,8 @@ class Command(BaseCommand):
                 "has_garage": True,
                 "has_yard": False,
                 "has_pool": False,
+                "latitude": 39.7536,
+                "longitude": -104.9997,
             },
         ]
 

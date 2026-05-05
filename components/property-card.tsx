@@ -2,6 +2,7 @@
 
 import { Bed, Bath, Ruler } from "lucide-react"
 import Link from "next/link"
+import FavoritesButton from "@/components/favorites-button"
 
 interface PropertyCardProps {
   property: {
@@ -41,6 +42,14 @@ export default function PropertyCard({ property, sold = false }: PropertyCardPro
               <div className="text-white text-2xl font-bold">SOLD</div>
             </div>
           )}
+          <div className="absolute top-2 left-2 z-10">
+            <FavoritesButton
+              id={String(property.id)}
+              address={property.location}
+              price={typeof property.price === "string" ? parseFloat(property.price.replace(/[^0-9.]/g, "")) || 0 : 0}
+              image={property.image}
+            />
+          </div>
         </div>
 
         {/* Content */}

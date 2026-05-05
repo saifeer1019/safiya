@@ -3,6 +3,8 @@
 import { useState, useEffect } from "react"
 import Link from "next/link"
 import { ArrowLeft, MapPin, Bed, Bath } from "lucide-react"
+import AdminAuthGuard from "@/components/admin-auth-guard"
+import { Calendar } from "lucide-react"
 
 interface Listing {
   id: number
@@ -43,6 +45,7 @@ export default function AdminListings() {
   }, [filter])
 
   return (
+    <AdminAuthGuard>
     <div className="min-h-screen bg-background">
       {/* Header */}
       <div className="sticky top-16 z-40 bg-card border-b border-border">
@@ -97,12 +100,8 @@ export default function AdminListings() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {listings.map((listing) => (
-              <Link
-                key={listing.id}
-                href={`/listings/${listing.mls_id}`}
-                className="bg-card border border-border rounded-lg overflow-hidden hover:border-primary transition"
-              >
-                <div className="p-6">
+              <div key={listing.id} className="bg-card border border-border rounded-lg overflow-hidden hover:border-primary transition">
+                <Link href={`/listings/${listing.id}`} className="block p-6">
                   <h3 className="font-bold text-lg mb-2 line-clamp-1">{listing.title}</h3>
 
                   <div className="flex items-center gap-2 text-muted-foreground mb-4 text-sm">
@@ -141,12 +140,22 @@ export default function AdminListings() {
                       {listing.status}
                     </span>
                   </div>
+                </Link>
+                <div className="px-6 pb-4">
+                  <Link
+                    href={`/admin/listings/${listing.id}`}
+                    className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-primary transition"
+                  >
+                    <Calendar className="w-3.5 h-3.5" />
+                    Manage Open Houses
+                  </Link>
                 </div>
-              </Link>
+              </div>
             ))}
           </div>
         )}
       </div>
     </div>
+    </AdminAuthGuard>
   )
 }

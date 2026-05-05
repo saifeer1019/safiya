@@ -178,7 +178,7 @@ export default function HomePage() {
       <section className="py-16 px-4 bg-primary">
         <div className="max-w-4xl mx-auto text-center text-primary-foreground space-y-6">
           <h2 className="text-3xl md:text-4xl font-bold text-balance">Ready to Find Your Home?</h2>
-          <p className="text-lg opacity-90">Let our experienced agents guide you through your real estate journey</p>
+          <p className="text-lg opacity-90">Let Safiyya Khan guide you through your real estate journey</p>
           <div className="flex gap-4 justify-center flex-wrap">
             <Link
               href="/listings"
@@ -187,10 +187,10 @@ export default function HomePage() {
               Browse Listings
             </Link>
             <Link
-              href="/crm"
+              href="/chat"
               className="px-8 py-3 border-2 border-primary-foreground text-primary-foreground font-semibold rounded-lg hover:bg-primary-foreground/10 transition"
             >
-              Contact Us
+              Chat with Safiyya
             </Link>
           </div>
         </div>
@@ -218,8 +218,8 @@ export default function HomePage() {
                   </Link>
                 </li>
                 <li>
-                  <Link href="/crm" className="hover:opacity-100">
-                    Contact
+                  <Link href="/chat" className="hover:opacity-100">
+                    Chat
                   </Link>
                 </li>
               </ul>

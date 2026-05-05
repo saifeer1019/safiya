@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react"
 import Link from "next/link"
 import { Plus, Edit, Trash2, ArrowLeft } from "lucide-react"
+import AdminAuthGuard from "@/components/admin-auth-guard"
 
 interface BlogPost {
   id: number
@@ -46,6 +47,7 @@ export default function BlogManagement() {
   }
 
   return (
+    <AdminAuthGuard>
     <div className="min-h-screen bg-background">
       {/* Header */}
       <div className="sticky top-16 z-40 bg-card border-b border-border">
@@ -111,5 +113,6 @@ export default function BlogManagement() {
         )}
       </div>
     </div>
+    </AdminAuthGuard>
   )
 }

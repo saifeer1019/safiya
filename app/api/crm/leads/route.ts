@@ -1,29 +1,23 @@
-import { getSql } from "@/lib/db"
+import { readJsonFromUpstream } from "@/lib/http"
+import { isAdminAuthenticated } from "@/lib/server-auth"
+
+const DJANGO = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000"
 
 export async function GET(request: Request) {
+  if (!(await isAdminAuthenticated())) {
+    return Response.json({ error: "Unauthorized" }, { status: 401 })
+  }
+
   try {
-    const sql = getSql()
     const { searchParams } = new URL(request.url)
-    const status = searchParams.get("status")
-    const limit = searchParams.get("limit") || "50"
-    const offset = searchParams.get("offset") || "0"
-
-    let query = `SELECT * FROM crm_leads`
-    const params: any[] = []
-
-    if (status) {
-      query += ` WHERE status = $1`
-      params.push(status)
-      query += ` ORDER BY next_follow_up ASC LIMIT $2 OFFSET $3`
-      params.push(limit, offset)
-    } else {
-      query += ` ORDER BY next_follow_up ASC LIMIT $1 OFFSET $2`
-      params.push(limit, offset)
+    const upstream = new URL(`${DJANGO}/api/crm/leads/`)
+    for (const [key, value] of searchParams.entries()) {
+      upstream.searchParams.set(key, value)
     }
 
-    const leads = await sql(query, params)
-
-    return Response.json({ leads, count: leads.length })
+    const res = await fetch(upstream.toString(), { cache: "no-store" })
+    const data = await readJsonFromUpstream(res)
+    return Response.json(data, { status: res.status })
   } catch (error) {
     console.error("[v0] CRM leads API error:", error)
     return Response.json({ error: "Failed to fetch leads" }, { status: 500 })
@@ -31,19 +25,19 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
+  if (!(await isAdminAuthenticated())) {
+    return Response.json({ error: "Unauthorized" }, { status: 401 })
+  }
+
   try {
-    const sql = getSql()
     const body = await request.json()
-    const { name, email, phone, status, propertyInterest, budget, source, notes } = body
-
-    const result = await sql(
-      `INSERT INTO crm_leads (name, email, phone, status, property_interest, budget, source, notes, last_contact, next_follow_up)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NOW(), NOW() + INTERVAL '7 days')
-       RETURNING *`,
-      [name, email, phone, status, propertyInterest, budget, source, notes],
-    )
-
-    return Response.json(result[0], { status: 201 })
+    const res = await fetch(`${DJANGO}/api/crm/leads/`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    })
+    const data = await readJsonFromUpstream(res)
+    return Response.json(data, { status: res.status })
   } catch (error) {
     console.error("[v0] Add lead error:", error)
     return Response.json({ error: "Failed to add lead" }, { status: 500 })

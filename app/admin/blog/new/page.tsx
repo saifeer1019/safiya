@@ -6,6 +6,7 @@ import { useState } from "react"
 import { useRouter } from "next/navigation"
 import Link from "next/link"
 import { ArrowLeft } from "lucide-react"
+import AdminAuthGuard from "@/components/admin-auth-guard"
 
 export default function NewBlogPost() {
   const router = useRouter()
@@ -50,6 +51,7 @@ export default function NewBlogPost() {
   }
 
   return (
+    <AdminAuthGuard>
     <div className="min-h-screen bg-background">
       {/* Header */}
       <div className="sticky top-16 z-40 bg-card border-b border-border">
@@ -155,5 +157,6 @@ export default function NewBlogPost() {
         </form>
       </div>
     </div>
+    </AdminAuthGuard>
   )
 }

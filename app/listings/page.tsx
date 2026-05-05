@@ -21,6 +21,8 @@ type Listing = {
   neighborhood: string
   image: string | null
   image_url?: string | null
+  latitude: number | null
+  longitude: number | null
 }
 
 export default function ListingsPage() {
@@ -75,7 +77,7 @@ export default function ListingsPage() {
       <div className="flex flex-col lg:flex-row h-[calc(100vh-80px)]">
         {/* Map Section - Left Side */}
         <div className="w-full lg:w-1/2 h-96 lg:h-full border-b lg:border-b-0 lg:border-r border-muted">
-          <MapComponent selectedListings={filteredListings} />
+          <MapComponent selectedListings={filteredListings} listings={listings} />
         </div>
 
         {/* Listings Section - Right Side */}

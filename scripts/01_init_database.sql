@@ -61,3 +61,54 @@ CREATE INDEX IF NOT EXISTS idx_leads_status ON crm_leads(status);
 CREATE INDEX IF NOT EXISTS idx_listings_status ON listings(status);
 CREATE INDEX IF NOT EXISTS idx_listings_mls ON listings(mls_id);
 CREATE INDEX IF NOT EXISTS idx_listings_coords ON listings(latitude, longitude);
+
+-- Open houses table
+CREATE TABLE IF NOT EXISTS open_houses (
+  id SERIAL PRIMARY KEY,
+  listing_id INT NOT NULL,
+  date DATE NOT NULL,
+  start_time TIME NOT NULL,
+  end_time TIME NOT NULL,
+  notes TEXT,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_open_houses_listing ON open_houses(listing_id);
+CREATE INDEX IF NOT EXISTS idx_open_houses_date ON open_houses(date);
+
+-- Chat sessions table
+CREATE TABLE IF NOT EXISTS chat_sessions (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  listing_id INT NOT NULL,
+  listing_address TEXT,
+  listing_price TEXT,
+  lead_id INT,
+  user_name VARCHAR(255) NOT NULL,
+  user_email VARCHAR(255) NOT NULL,
+  user_phone VARCHAR(20),
+  inquiry_intent VARCHAR(50) DEFAULT 'general',
+  preferred_contact_method VARCHAR(20) DEFAULT 'email',
+  source VARCHAR(50) DEFAULT 'chat_inquiry',
+  status VARCHAR(20) DEFAULT 'new',
+  priority VARCHAR(20) DEFAULT 'medium',
+  assigned_to VARCHAR(255),
+  last_message_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  last_user_message_at TIMESTAMP,
+  last_agent_message_at TIMESTAMP,
+  unread_for_agent INT DEFAULT 0,
+  unread_for_user INT DEFAULT 0,
+  next_follow_up_at TIMESTAMP,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Chat messages table
+CREATE TABLE IF NOT EXISTS chat_messages (
+  id SERIAL PRIMARY KEY,
+  session_id UUID NOT NULL REFERENCES chat_sessions(id) ON DELETE CASCADE,
+  role VARCHAR(20) NOT NULL CHECK (role IN ('user', 'agent')),
+  content TEXT NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_chat_sessions_listing ON chat_sessions(listing_id);
+CREATE INDEX IF NOT EXISTS idx_chat_messages_session ON chat_messages(session_id, created_at);
